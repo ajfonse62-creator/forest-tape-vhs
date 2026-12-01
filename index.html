@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Windows 7 - Архив 2009</title>
+    <style>
+        * { box-sizing: border-box; user-select: none; }
+        body {
+            margin: 0; padding: 0;
+            background: radial-gradient(circle at center, #1e62b5 0%, #0b2952 100%);
+            font-family: "Tahoma", "Segoe UI", sans-serif;
+            height: 100vh; overflow: hidden;
+        }
+        .desktop { padding: 20px; display: flex; flex-direction: column; gap: 22px; width: 115px; }
+        .icon {
+            display: flex; flex-direction: column; align-items: center;
+            color: #fff; text-align: center; font-size: 12px; cursor: pointer;
+            text-shadow: 1px 1px 3px #000;
+        }
+        .icon-box {
+            width: 46px; height: 46px; background: rgba(255,255,255,0.18);
+            border: 1px solid rgba(255,255,255,0.45); border-radius: 6px;
+            display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 5px;
+        }
+        .win7 {
+            display: none; position: absolute;
+            background: rgba(235, 242, 250, 0.98);
+            border: 1px solid #1c4b82; border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.75);
+            z-index: 10; overflow: hidden;
+        }
+        .title-bar {
+            background: linear-gradient(180deg, #4b89dc 0%, #2a5a9e 100%);
+            color: #fff; font-size: 13px; font-weight: bold; padding: 6px 12px;
+            display: flex; justify-content: space-between; align-items: center; cursor: move;
+        }
+        .close-btn {
+            background: #d9534f; color: #fff; border: 1px solid #fff; border-radius: 3px;
+            width: 22px; height: 20px; text-align: center; line-height: 16px; cursor: pointer;
+        }
+        #win-chat { top: 40px; left: 130px; width: 420px; }
+        .chat-history {
+            background: #fff; margin: 10px; padding: 10px; height: 240px;
+            border: 1px solid #a0b8d4; overflow-y: auto; font-size: 13px; user-select: text;
+        }
+        .msg-line { margin: 7px 0; line-height: 1.4; }
+        .chat-link {
+            display: block; background: #1b365d; color: #fff; padding: 8px 10px;
+            border-radius: 4px; margin-top: 6px; cursor: pointer; font-weight: bold; text-align: center;
+        }
+        .chat-link:hover { background: #2c528c; }
+        .chat-controls { margin: 10px; display: flex; flex-direction: column; gap: 6px; }
+        .pc-btn {
+            background: linear-gradient(180deg, #fff 0%, #e1e8f0 100%);
+            border: 1px solid #7090b5; border-radius: 4px; padding: 7px 12px;
+            font-family: inherit; font-size: 12px; cursor: pointer; text-align: left;
+        }
+        .pc-btn:hover { background: #d6e6f7; }
+        #win-news { top: 30px; left: 220px; width: 640px; background: #fff; }
+        .news-live-top {
+            background: #990000; color: #fff; padding: 8px 15px;
+            display: flex; justify-content: space-between; font-weight: bold; font-size: 13px;
+        }
+        .rec-blink { animation: blink 1s infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+        .news-broadcast-box {
+            padding: 15px; background: #111; color: #eee;
+            font-family: "Courier New", monospace;
+        }
+        .news-frame {
+            position: relative; width: 100%; height: 270px; border: 2px solid #444;
+            overflow: hidden; background: #000; margin-bottom: 12px;
+        }
+        .news-frame img {
+            width: 100%; height: 100%; object-fit: cover;
+            transition: transform 0.5s, filter 0.3s;
+        }
+        .vhs-lines {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.45) 50%);
+            background-size: 100% 4px; pointer-events: none;
+        }
+        .news-ticker {
+            background: #cc0000; color: #fff; padding: 6px 10px;
+            font-weight: bold; font-size: 13px; letter-spacing: 1px;
+        }
+        .news-speech {
+            margin-top: 10px; font-size: 13px; line-height: 1.5; min-height: 65px;
+            background: #1c1c1c; padding: 10px; border-left: 3px solid #ff4444;
+        }
+        #win-roblox { top: 20px; left: 160px; width: 720px; background: #1a1a1a; border-color: #444; }
+        .rblx-wrapper { position: relative; width: 100%; height: 440px; background: #000; }
+        canvas { display: block; width: 100%; height: 100%; }
+        .rblx-chat {
+            position: absolute; top: 10px; left: 10px; width: 300px;
+            background: rgba(0,0,0,0.55); color: #fff; font-size: 12px; padding: 8px; pointer-events: none;
+        }
+        .rblx-players {
+            position: absolute; top: 10px; right: 10px; width: 150px;
+            background: rgba(0,0,0,0.55); color: #fff; font-size: 12px; padding: 8px;
+        }
+        .rblx-hint {
+            position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+            background: rgba(0,0,0,0.75); color: #ffdd55; padding: 5px 12px; font-size: 12px; font-weight: bold;
+        }
+        .taskbar {
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 34px;
+            background: rgba(15, 35, 65, 0.92); border-top: 1px solid rgba(255,255,255,0.3);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 12px; color: #fff; font-size: 12px; z-index: 100;
+        }
+    </style>
+</head>
+<body onclick="unlockAudio()">
+
+    <div class="desktop">
+        <div class="icon" onclick="openWin('win-chat')"><div class="icon-box">💬</div><span>Skype 2009</span></div>
+        <div class="icon" onclick="openWin('win-news')"><div class="icon-box">📺</div><span>Эфир ТВ</span></div>
+        <div class="icon" id="rblx-icon" style="display:none;" onclick="startRobloxGame()">
+            <div class="icon-box" style="border-color:#ff3333;">🟥</div>
+            <span>ROBLOX 2009</span>
+        </div>
+    </div>
+
+    <div class="win7" id="win-chat">
+        <div class="title-bar" onmousedown="drag(event, 'win-chat')">
+            <span>💬 Skype™ — Макс (В сети)</span>
+            <div class="close-btn" onclick="closeWin('win-chat')">X</div>
+        </div>
+        <div class="chat-history" id="chat-box"></div>
+        <div class="chat-controls" id="chat-controls"></div>
+    </div>
+
+    <div class="win7" id="win-news">
+        <div class="title-bar" style="background: linear-gradient(180deg, #333 0%, #111 100%);" onmousedown="drag(event, 'win-news')">
+            <span>🌐 Internet Explorer — OHIO DAILY LIVE TV</span>
+            <div class="close-btn" onclick="closeWin('win-news')">X</div>
+        </div>
+        <div class="news-live-top">
+            <span><span class="rec-blink">●</span> ПРЯМОЙ ЭФИР // СРОЧНЫЙ ВЫПУСК</span>
+            <span id="news-timer">00:00</span>
+        </div>
+        <div class="news-broadcast-box">
+            <div class="news-frame">
+                <img id="news-img" src="forest_tape.png" alt="Репортаж из леса">
+                <div class="vhs-lines"></div>
+            </div>
+            <div class="news-ticker" id="news-ticker">ВНИМАНИЕ: ПОЛИЦИЯ ОЦЕПИЛА ЛЕСНУЮ ЗОНУ В ОКРУГЕ САММИТ</div>
+            <div class="news-speech" id="news-speech">Подключение к прямому эфиру...</div>
+        </div>
+    </div>
+
+    <div class="win7" id="win-roblox">
+        <div class="title-bar" style="background: #222;" onmousedown="drag(event, 'win-roblox')">
+            <span>🟥 ROBLOX - [Work at a Pizza Place 2009]</span>
+            <div class="close-btn" onclick="closeWin('win-roblox')">X</div>
+        </div>
+        <div class="rblx-wrapper">
+            <img id="cat-img" src="cat.jfif" style="display:none;" alt="cat">
+            <canvas id="game-canvas" width="720" height="440"></canvas>
+            <div class="rblx-chat" id="rblx-chat"></div>
+            <div class="rblx-players" id="rblx-players">
+                <div style="border-bottom:1px solid #777; margin-bottom:4px; font-weight:bold;">Players</div>
+                <div style="color:#66ccff;">Player_2009 (Вы)</div>
+                <div style="color:#66ff66;">Maks_2009</div>
+            </div>
+            <div class="rblx-hint" id="hint-bar">Управление: WASD или Стрелки — подойди к красной печи!</div>
+        </div>
+    </div>
+
+    <div class="taskbar">
+        <div style="font-weight:bold;">🔵 Пуск | Windows 7</div>
+        <div>21:14 | 19.10.2009</div>
+    </div>
+    <script>
+        let audioCtx = null;
+        try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+        function unlockAudio() { if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); }
+
+        function playBeep(freq, dur, type = 'sine', vol = 0.06) {
+            if (!audioCtx || audioCtx.state === 'suspended') return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type; osc.frequency.value = freq; gain.gain.value = vol;
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(); setTimeout(() => osc.stop(), dur);
+        }
+
+        let topZ = 20;
+        function openWin(id) {
+            const w = document.getElementById(id);
+            w.style.display = 'block';
+            w.style.zIndex = ++topZ;
+        }
+        function closeWin(id) { document.getElementById(id).style.display = 'none'; }
+
+        function addChatMsg(sender, htmlText, color) {
+            playBeep(680, 80);
+            const box = document.getElementById('chat-box');
+            const div = document.createElement('div');
+            div.className = 'msg-line';
+            div.innerHTML = `<strong style="color:${color};">${sender}:</strong> ${htmlText}`;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function setChatButtons(btns) {
+            const panel = document.getElementById('chat-controls');
+            panel.innerHTML = '';
+            btns.forEach(b => {
+                const btn = document.createElement('button');
+                btn.className = 'pc-btn';
+                btn.innerText = "> " + b.text;
+                btn.onclick = b.action;
+                panel.appendChild(btn);
+            });
+        }
+
+        window.onload = () => {
+            setTimeout(() => {
+                openWin('win-chat');
+                addChatMsg("Макс", "Здарова! Включай скорее прямой эфир местных новостей, там полиция оцепила лес за городом, говорят люди пачками пропадают!", "#0078d7");
+                setTimeout(() => {
+                    addChatMsg("Макс", `
+                        Вот ссылка на трансляцию, эфир уже идёт:
+                        <div class="chat-link" onclick="watchNewsLive()">📺 СМОТРЕТЬ ПРЯМОЙ ЭФИР НОВОСТЕЙ</div>
+                    `, "#0078d7");
+                }, 1100);
+            }, 600);
+        };
+
+        function watchNewsLive() {
+            unlockAudio();
+            openWin('win-news');
+            const speech = document.getElementById('news-speech');
+            const ticker = document.getElementById('news-ticker');
+            const img = document.getElementById('news-img');
+            const timer = document.getElementById('news-timer');
+
+            let sec = 0;
+            const clock = setInterval(() => {
+                sec++;
+                timer.innerText = "00:" + String(sec).padStart(2, '0');
+            }, 1000);
+
+            playBeep(850, 250, 'square', 0.05);
+
+            speech.innerHTML = "<strong>Диктор:</strong> «Мы ведём прямой репортаж из округа Саммит. Полиция натянула жёлтые ленты с надписью «НЕ ВХОДИТЬ!» вокруг лесополосы после исчезновения ещё четырёх человек.»";
+
+            setTimeout(() => {
+                img.style.transform = "scale(1.15)";
+                speech.innerHTML = "<strong>Диктор:</strong> «На месте найдены записи, где слышна музыка из старых мультфильмов 30-х годов. Очевидцы утверждают, что видели высокую чёрную фигуру с белыми перчатками...»";
+            }, 4500);
+
+            setTimeout(() => {
+                playBeep(110, 'sawtooth', 900, 0.14);
+                img.style.filter = "invert(1) contrast(1.5)";
+                ticker.innerText = "⚠️ ОШИБКА СИГНАЛА // ОН УЖЕ ВЫШЕЛ ИЗ ЛЕСА ⚠️";
+                speech.innerHTML = "<strong style='color:#ff4444;'>[ПОМЕХИ В ЭФИРЕ]:</strong> «жёлтая лента меня не остановит :)»";
+            }, 9000);
+
+            setTimeout(() => {
+                clearInterval(clock);
+                closeWin('win-news');
+                openWin('win-chat');
+                afterNewsChat();
+            }, 12500);
+        }
+
+        function afterNewsChat() {
+            addChatMsg("Макс", "Ты видел это в конце эфира?! Капец, что за глюк был на канале...", "#0078d7");
+            setTimeout(() => {
+                addChatMsg("Макс", "Ладно, давай отвлечёмся. Заходи в <strong>Roblox</strong>, я зашёл в ту старую карту про пиццерию, погнали поиграем!", "#0078d7");
+                setChatButtons([
+                    {
+                        text: "Окей, захожу в Roblox! Встречаемся в пиццерии.",
+                        action: () => {
+                            addChatMsg("Вы", "Окей, захожу в Roblox! Встречаемся в пиццерии.", "#2e7d32");
+                            document.getElementById('chat-controls').innerHTML = '';
+                            document.getElementById('rblx-icon').style.display = 'flex';
+                            setTimeout(() => {
+                                startRobloxGame();
+                            }, 900);
+                        }
+                    }
+                ]);
+            }, 1200);
+        }
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const catImg = document.getElementById('cat-img');
+
+        let playing = false;
+        let phase = 'day';
+        let pizzasMade = 0;
+        let pizzaCooldown = false;
+
+        let player = { x: 220, y: 260, speed: 4 };
+        let friend = { x: 320, y: 210, targetX: 440, targetY: 150 };
+        let monster = { x: 360, y: 460, speed: 2.3 };
+
+        let keys = new Object();
+        window.addEventListener('keydown', e => keys[e.key.toLowerCase()] = true);
+        window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+
+        function addRblxChat(user, text, color = "#ffff66") {
+            playBeep(600, 50, 'sine', 0.04);
+            const box = document.getElementById('rblx-chat');
+            box.innerHTML += `<div><strong style="color:${color};">[${user}]:</strong> ${text}</div>`;
+        }
+
+        function startRobloxGame() {
+            unlockAudio();
+            openWin('win-roblox');
+            playing = true;
+            playBeep(440, 150); setTimeout(() => playBeep(660, 200), 150);
+            addRblxChat("Maks_2009", "Здарова! Подойди к красной печи сверху, сделаем пару пицц!", "#66ff66");
+            requestAnimationFrame(gameLoop);
+        }
+
+        function drawChar(x, y, headCol, torsoCol, name) {
+            ctx.fillStyle = "rgba(0,0,0,0.3)";
+            ctx.fillRect(x - 15, y + 20, 30, 8);
+            ctx.fillStyle = torsoCol;
+            ctx.fillRect(x - 13, y - 5, 26, 26);
+            ctx.fillStyle = headCol;
+            ctx.fillRect(x - 9, y - 22, 18, 17);
+            ctx.fillStyle = "#000";
+            ctx.fillRect(x - 4, y - 16, 3, 3);
+            ctx.fillRect(x + 2, y - 16, 3, 3);
+            ctx.fillRect(x - 4, y - 10, 8, 2);
+            ctx.fillStyle = "#fff";
+            ctx.font = "bold 12px Tahoma";
+            ctx.textAlign = "center";
+            ctx.fillText(name, x, y - 28);
+        }
+
+        function gameLoop() {
+            if (!playing) return;
+
+            if (phase !== 'dead') {
+                if (keys['w'] || keys['arrowup'] || keys['ц']) player.y -= player.speed;
+                if (keys['s'] || keys['arrowdown'] || keys['ы']) player.y += player.speed;
+                if (keys['a'] || keys['arrowleft'] || keys['ф']) player.x -= player.speed;
+                if (keys['d'] || keys['arrowright'] || keys['в']) player.x += player.speed;
+
+                player.x = Math.max(40, Math.min(680, player.x));
+                player.y = Math.max(70, Math.min(400, player.y));
+            }
+
+            for (let gx = 0; gx < 720; gx += 40) {
+                for (let gy = 0; gy < 440; gy += 40) {
+                    ctx.fillStyle = ((gx + gy) / 40) % 2 === 0 ? "#d9d9d9" : "#bfbfbf";
+                    ctx.fillRect(gx, gy, 40, 40);
+                }
+            }
+
+            ctx.fillStyle = "#8c3b2b";
+            ctx.fillRect(0, 0, 720, 45);
+            ctx.fillStyle = "#cc2200";
+            ctx.fillRect(290, 45, 140, 50);
+            ctx.fillStyle = "#ff9900";
+            ctx.fillRect(320, 70, 80, 18);
+            ctx.fillStyle = "#fff";
+            ctx.font = "bold 11px Tahoma";
+            ctx.textAlign = "center";
+            ctx.fillText("ПЕЧЬ (ВСТАНЬ СЮДА)", 360, 62);
+
+            ctx.fillStyle = "#a66a38";
+            ctx.fillRect(90, 200, 75, 45);
+            ctx.fillRect(555, 200, 75, 45);
+            ctx.fillRect(90, 320, 75, 45);
+            ctx.fillRect(555, 320, 75, 45);
+
+            if (phase === 'day' && player.x > 280 && player.x < 440 && player.y < 130 && !pizzaCooldown) {
+                pizzaCooldown = true;
+                pizzasMade++;
+                playBeep(880, 120, 'sine', 0.08);
+                document.getElementById('hint-bar').innerText = `Готово пицц: ${pizzasMade} / 3`;
+
+                if (pizzasMade === 1) {
+                    addRblxChat("Maks_2009", "Отлично! Давай ещё две сделаем.", "#66ff66");
+                } else if (pizzasMade === 2) {
+                    addRblxChat("Maks_2009", "Стой... ты слышишь эту музыку из старого мультика?", "#66ff66");
+                } else if (pizzasMade >= 3) {
+                    startNightmare();
+                }
+                setTimeout(() => { pizzaCooldown = false; }, 1100);
+            }
+
+            if (phase === 'day') {
+                friend.x += (friend.targetX - friend.x) * 0.02;
+                friend.y += (friend.targetY - friend.y) * 0.02;
+                if (Math.random() < 0.02) {
+                    friend.targetX = 180 + Math.random() * 360;
+                    friend.targetY = 130 + Math.random() * 180;
+                }
+            }
+
+            if (phase !== 'dead') drawChar(friend.x, friend.y, "#ffcc00", "#33aa33", "Maks_2009");
+            drawChar(player.x, player.y, "#ffcc00", "#0066cc", "Player_2009");
+
+            if (phase === 'dark' || phase === 'attack') {
+                ctx.fillStyle = "rgba(0, 0, 0, 0.78)";
+                ctx.fillRect(0, 0, 720, 440);
+            }
+
+            if (phase === 'attack') {
+                let dx = player.x - monster.x;
+                let dy = player.y - monster.y;
+                let dist = Math.hypot(dx, dy);
+
+                if (dist > 5) {
+                    monster.x += (dx / dist) * monster.speed;
+                    monster.y += (dy / dist) * monster.speed;
+                }
+
+                if (catImg.complete && catImg.naturalWidth > 0) {
+                    ctx.drawImage(catImg, monster.x - 40, monster.y - 55, 80, 110);
+                } else {
+                    ctx.fillStyle = "#000";
+                    ctx.fillRect(monster.x - 25, monster.y - 40, 50, 80);
+                }
+
+                if (dist < 40) {
+                    triggerEnding();
+                    return;
+                }
+            }
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        function startNightmare() {
+            phase = 'dark';
+            playBeep(90, 'sawtooth', 800, 0.15);
+            document.getElementById('hint-bar').innerText = "СВЕТ ПОГАС!! ЧТО ПРОИСХОДИТ?!";
+            document.getElementById('hint-bar').style.color = "#ff3333";
+            document.getElementById('rblx-players').innerHTML += `<div style="color:#ff2222; font-weight:bold;">CARTOON_CAT</div>`;
+
+            setTimeout(() => {
+                addRblxChat("Maks_2009", "ЭЙ, КТО ВЫКЛЮЧИЛ СВЕТ?! ОН ЗАШЁЛ В ПИЦЦЕРИЮ!!", "#66ff66");
+            }, 1200);
+
+            setTimeout(() => {
+                addRblxChat("CARTOON_CAT", "я же сказал... увидимся в пиццерии :)", "#ff2222");
+                playBeep(140, 'sawtooth', 600, 0.18);
+            }, 2800);
+
+            setTimeout(() => {
+                phase = 'attack';
+                document.getElementById('hint-bar').innerText = "БЕГИ ОТ НЕГО!!";
+                addRblxChat("Система", "Maks_2009 покинул игру.", "#ff4444");
+            }, 4500);
+        }
+
+        function triggerEnding() {
+            playing = false;
+            playBeep(60, 'sawtooth', 1500, 0.3);
+            document.body.innerHTML = `
+                <div style="height:100vh; width:100vw; background:#000; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#ff2222; font-family:'Courier New', monospace; text-align:center;">
+                    <img src="cat.jfif" style="width:300px; height:380px; object-fit:cover; border:3px solid #ff2222; margin-bottom:20px;">
+                    <h1 style="font-size:34px; letter-spacing:4px; margin:0;">СОЕДИНЕНИЕ ПРЕРВАНО</h1>
+                    <p style="color:#aaa; max-width:480px;">Прямой эфир не врал. Он выбрался из леса.</p>
+                    <button onclick="location.reload()" style="margin-top:20px; padding:10px 20px; background:#220000; color:#ff4444; border:1px solid #ff4444; cursor:pointer; font-family:inherit;">[ НАЧАТЬ СНАЧАЛА ]</button>
+                </div>
+            `;
+        }
+
+        function drag(e, id) {
+            const win = document.getElementById(id); win.style.zIndex = ++topZ;
+            let sx = e.clientX - win.getBoundingClientRect().left, sy = e.clientY - win.getBoundingClientRect().top;
+            function move(ev) { win.style.left = ev.pageX - sx + 'px'; win.style.top = ev.pageY - sy + 'px'; }
+            document.addEventListener('mousemove', move);
+            document.onmouseup = () => { document.removeEventListener('mousemove', move); document.onmouseup = null; };
+        }
+    </script>
+</body>
+</html>
